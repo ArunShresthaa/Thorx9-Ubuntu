@@ -9,13 +9,21 @@ OFFICIAL_DIR = "FANTECH X9 Gaming Mouse"
 
 
 def candidates():
+    """Where the window looks for the official skin. It is opt-in: only a skin the user
+    imported (or pointed to) is used, never one found in a Wine install by itself."""
     return [
         os.environ.get("THORX9_SKIN_DIR"),
         os.path.join(model.CONFIG_DIR, "skin"),
-        os.path.expanduser("~/.wine-fantech/drive_c/Program Files (x86)/%s/skins" % OFFICIAL_DIR),
-        os.path.expanduser("~/.wine/drive_c/Program Files (x86)/%s/skins" % OFFICIAL_DIR),
-        os.path.expanduser("~/.wine/drive_c/Program Files/%s/skins" % OFFICIAL_DIR),
     ]
+
+
+def wine_installs():
+    """Official software installed with Wine, for `thorx9 import-skin` without a path."""
+    return [os.path.expanduser(p % OFFICIAL_DIR) for p in (
+        "~/.wine-fantech/drive_c/Program Files (x86)/%s",
+        "~/.wine/drive_c/Program Files (x86)/%s",
+        "~/.wine/drive_c/Program Files/%s",
+    )]
 
 
 def find_skin_dir():
@@ -37,3 +45,12 @@ def import_skin(path):
         if name.lower().endswith(".jpg"):
             shutil.copy2(os.path.join(src, name), dst)
     return dst
+
+
+def remove_skin():
+    """Delete the imported skin; returns False if there was none."""
+    dst = os.path.join(model.CONFIG_DIR, "skin")
+    if not os.path.isdir(dst):
+        return False
+    shutil.rmtree(dst)
+    return True

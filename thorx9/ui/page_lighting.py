@@ -5,6 +5,7 @@ import math
 from .. import model  # noqa: F401
 from ..model import CYCLE_COLORS, LED_MODES
 from . import skin as look
+from . import theme
 from .canvas import Page
 from .strings import tr
 
@@ -59,43 +60,50 @@ class LightingPage(Page):
         return own, 1.0
 
     def draw_lookalike(self, cr):
-        for r in ((138, 195, 124, 19), (421, 195, 100, 20), (421, 275, 124, 20), (420, 349, 124, 20)):
-            look.ribbon(cr, r)
-        cr.set_source_rgb(0.4, 0.4, 0.4)
-        cr.set_line_width(1)
-        cr.rectangle(427.5, 374.5, 280, 81)
-        cr.move_to(519.5, 374.5)
-        cr.line_to(519.5, 455.5)
-        cr.stroke()
+        theme.field(cr, (427, 222, 150, 30))
+        theme.box(cr, (427, 374, 280, 81), 6, theme.FIELD, theme.FIELD_EDGE)
+        cr.set_source_rgba(1, 1, 1, 0.07)
+        cr.rectangle(519, 380, 1, 69)
+        cr.fill()
 
     def draw(self, cr, skinned):
         lang = self.lang
-        look.label(cr, tr("led_show", lang), (138, 195, 124, 19))
-        look.label(cr, tr("dpi_working", lang), (421, 195, 100, 20))
-        look.label(cr, tr("cycle_switch", lang), (421, 275, 124, 20))
-        look.label(cr, tr("led_type", lang), (420, 349, 124, 20))
+        self.title(cr, "led_show", (138, 195, 124, 19), skinned, (48, 197, 340, 16))
+        self.title(cr, "dpi_working", (421, 195, 100, 20), skinned, (427, 197, 150, 16))
+        self.title(cr, "cycle_switch", (421, 275, 124, 20), skinned, (422, 277, 167, 16))
+        self.title(cr, "led_type", (420, 349, 124, 20), skinned, (427, 351, 280, 16))
         for i, mode in enumerate(LED_MODES):
             look.label(cr, tr("led." + mode, lang), MODE_TEXT[i], align="left")
         for i, (x, y, w, h) in enumerate(SPEED):
             look.label(cr, "%ds" % (i + 1), (x + 21, y, 26, h), align="left")
         level = self.profile.dpi[self.profile.effective_active_dpi()]
-        look.label(cr, str(level.dpi), (430, 224, 80, 25), size=10)
+        if skinned:
+            look.label(cr, str(level.dpi), (430, 224, 80, 25), size=10)
+        else:
+            theme.text(cr, "%d DPI" % level.dpi, (427, 222, 150, 30), theme.TEXT, 12, True)
 
         for i, (x, y, w, h) in enumerate(CYCLE):
-            if self.lighting.cycle_mask & (1 << i):
+            on = self.lighting.cycle_mask & (1 << i)
+            if skinned:
+                if on:
+                    cr.set_source_rgb(*[c / 255 for c in CYCLE_COLORS[i]])
+                    cr.rectangle(x + 1, y + 1, w - 2, h - 2)
+                    cr.fill()
+            elif on:
+                theme.box(cr, (x + 1, y + 1, w - 2, h - 2), 4, tuple(c / 255 for c in CYCLE_COLORS[i]))
+            else:
+                theme.box(cr, (x + 1, y + 1, w - 2, h - 2), 4, theme.FIELD, theme.FIELD_EDGE)
                 cr.set_source_rgb(*[c / 255 for c in CYCLE_COLORS[i]])
-                cr.rectangle(x + 1, y + 1, w - 2, h - 2)
+                cr.arc(x + w / 2, y + h / 2, 2.5, 0, 6.3)
                 cr.fill()
-            elif not skinned:
-                cr.set_source_rgb(0.3, 0.3, 0.3)
-                cr.set_line_width(1)
-                cr.rectangle(x + 0.5, y + 0.5, w - 1, h - 1)
-                cr.stroke()
             hot = self.app.hover
             if hot is not None and hot.tag == ("cycle", i):
-                cr.set_source_rgb(*look.RED)
-                cr.set_line_width(2)
-                cr.rectangle(x - 1, y - 1, w + 2, h + 2)
+                cr.set_source_rgb(*(look.RED if skinned else theme.TEXT))
+                cr.set_line_width(2 if skinned else 1.5)
+                if skinned:
+                    cr.rectangle(x - 1, y - 1, w + 2, h + 2)
+                else:
+                    look.rounded_rect(cr, x - 1, y - 1, w + 2, h + 2, 5)
                 cr.stroke()
 
         color, brightness = self.preview_color(self.app.clock())
@@ -106,5 +114,5 @@ class LightingPage(Page):
                 cr.rectangle(*PREVIEW)
                 cr.fill()
         else:
-            glow = [c / 255 * brightness for c in color] if any(color) else (0.15, 0.15, 0.15)
-            look.mouse_picture(cr, 150, 230, 130, 245, glow)
+            light = [c / 255 * brightness for c in color] if any(color) else (0, 0, 0)
+            theme.mouse(cr, 155, 232, 130, 245, light)

@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <!-- Thor X9 Control app icon. Original artwork for thorx9 (MIT). -->
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b2e35"/>
+      <stop offset="1" stop-color="#0c0d10"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="0.5" cy="0.62" r="0.55">
+      <stop offset="0" stop-color="#ff2d3a" stop-opacity="0.45"/>
+      <stop offset="0.6" stop-color="#ff2d3a" stop-opacity="0.08"/>
+      <stop offset="1" stop-color="#ff2d3a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="shell" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#555a65"/>
+      <stop offset="0.45" stop-color="#2a2d34"/>
+      <stop offset="1" stop-color="#121317"/>
+    </linearGradient>
+    <linearGradient id="rgb" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff3b30"/>
+      <stop offset="0.5" stop-color="#ff1f6b"/>
+      <stop offset="1" stop-color="#ff7a1a"/>
+    </linearGradient>
+    <linearGradient id="wheel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff8a80"/>
+      <stop offset="1" stop-color="#e0101d"/>
+    </linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="5"/>
+    </filter>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="6"/>
+      <feOffset dy="6"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.55"/></feComponentTransfer>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <clipPath id="tileclip"><rect x="16" y="16" width="224" height="224" rx="52"/></clipPath>
+  </defs>
+
+  <!-- tile -->
+  <rect x="16" y="20" width="224" height="224" rx="52" fill="#000" opacity="0.35" filter="url(#glow)"/>
+  <rect x="16" y="16" width="224" height="224" rx="52" fill="url(#tile)"/>
+  <g clip-path="url(#tileclip)">
+    <rect x="16" y="16" width="224" height="224" fill="url(#halo)"/>
+    <!-- faint diagonal grain -->
+    <g stroke="#ffffff" stroke-opacity="0.02" stroke-width="2">
+      <path d="M-40 120 L120 -40 M-40 160 L160 -40 M-40 200 L200 -40 M-40 240 L240 -40 M-40 280 L280 -40
+               M0 280 L280 0 M40 280 L280 40 M80 280 L280 80 M120 280 L280 120"/>
+    </g>
+  </g>
+  <rect x="17" y="17" width="222" height="222" rx="51" fill="none" stroke="#ffffff" stroke-opacity="0.08" stroke-width="2"/>
+
+  <!-- mouse, top view -->
+  <g filter="url(#shadow)">
+    <!-- side light strips (glow + core) -->
+    <path d="M84 120 C80 150 84 182 100 206" fill="none" stroke="url(#rgb)" stroke-width="10" stroke-linecap="round" filter="url(#glow)"/>
+    <path d="M172 120 C176 150 172 182 156 206" fill="none" stroke="url(#rgb)" stroke-width="10" stroke-linecap="round" filter="url(#glow)"/>
+    <path d="M128 44 C170 44 180 84 179 126 C178 176 160 214 128 214 C96 214 78 176 77 126 C76 84 86 44 128 44 Z"
+          fill="url(#shell)" stroke="#6b707c" stroke-opacity="0.6" stroke-width="2"/>
+    <path d="M84 120 C80 150 84 182 100 206" fill="none" stroke="url(#rgb)" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M172 120 C176 150 172 182 156 206" fill="none" stroke="url(#rgb)" stroke-width="3.5" stroke-linecap="round"/>
+    <!-- button split and palm highlight -->
+    <path d="M128 46 V104" stroke="#0b0c0e" stroke-width="3"/>
+    <path d="M84 108 C100 116 156 116 172 108" fill="none" stroke="#0b0c0e" stroke-opacity="0.7" stroke-width="2.5"/>
+    <path d="M96 66 C104 54 116 50 124 50" fill="none" stroke="#ffffff" stroke-opacity="0.22" stroke-width="3" stroke-linecap="round"/>
+    <!-- scroll wheel -->
+    <rect x="118" y="60" width="20" height="40" rx="10" fill="#08090b"/>
+    <rect x="122.5" y="65" width="11" height="30" rx="5.5" fill="url(#wheel)"/>
+    <rect x="122.5" y="65" width="11" height="30" rx="5.5" fill="#ff2d3a" opacity="0.6" filter="url(#glow)"/>
+    <g stroke="#7a0a10" stroke-width="1.6">
+      <path d="M124 72 H132 M124 78 H132 M124 84 H132 M124 90 H132"/>
+    </g>
+  </g>
+
+  <!-- "X9" badge -->
+  <g transform="translate(166 172)">
+    <rect x="0" y="0" width="58" height="40" rx="13" fill="#e0101d"/>
+    <rect x="0" y="0" width="58" height="20" rx="10" fill="#ffffff" opacity="0.14"/>
+    <text x="29" y="28.5" font-family="Ubuntu, Noto Sans, DejaVu Sans, sans-serif" font-size="23" font-weight="800"
+          text-anchor="middle" fill="#ffffff" letter-spacing="0.5">X9</text>
+  </g>
+</svg>

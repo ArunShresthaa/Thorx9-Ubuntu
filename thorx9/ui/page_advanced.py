@@ -9,6 +9,7 @@ from gi.repository import Gtk  # noqa: E402
 
 from .. import keys, model  # noqa: E402
 from . import skin as look  # noqa: E402
+from . import theme  # noqa: E402
 from .canvas import Page  # noqa: E402
 from .strings import tr  # noqa: E402
 
@@ -284,48 +285,32 @@ class AdvancedPage(Page):
 
     # -- drawing ------------------------------------------------------------------------
     def draw_lookalike(self, cr):
-        cr.set_source_rgb(0.25, 0.25, 0.25)
-        cr.set_line_width(1)
-        cr.move_to(379.5, 157)
-        cr.line_to(379.5, 480)
-        cr.stroke()
-        for r in ((117, 177, 126, 19), (117, 257, 126, 19), (117, 345, 126, 19),
-                  (415, 177, 106, 19), (415, 245, 106, 19), (630, 137, 106, 19)):
-            look.ribbon(cr, r)
-        for y in (205, 285):
-            cr.set_source_rgb(0.55, 0, 0)
-            cr.rectangle(64, y, 226, 30)
-            cr.fill()
-            cr.set_source_rgb(0.3, 0.3, 0.3)
-            cr.rectangle(72, y + 12, 210, 6)
-            cr.fill()
-            for i in range(10):
-                look.label(cr, str(i + 1), (77 + 20 * i, y + 30, 20, 12), size=6)
-        cr.set_source_rgb(0.6, 0.1, 0.1)
-        look.rounded_rect(cr, 62, 373, 196, 6, 3)
-        cr.stroke()
-        for v in range(0, 301, 20):
-            look.label(cr, str(v), (54 + v * 196 / 300, 393, 14, 10), (1, 0.7, 0.7), 5)
-        for (x, y, w, h), up in (((319, 361, 20, 16), True), ((319, 378, 24, 16), False)):
-            cr.set_source_rgb(0.5, 0.5, 0.5)
-            tip, base = (y + 2, y + h - 2) if up else (y + h - 2, y + 2)
-            cr.move_to(x + 2, base)
-            cr.line_to(x + w / 2, tip)
-            cr.line_to(x + w - 2, base)
-            cr.fill()
+        for row in (POINTER, WHEEL):
+            y = row[0][1] + row[0][3] / 2
+            for i, (x, _, w, _) in enumerate(row):
+                theme.text(cr, str(i + 1), (x - 3, y + 11, w + 6, 12), theme.MUTED, 6)
+        for v in range(0, 301, 50):
+            theme.text(cr, str(v), (54 + v * 196 / 300, 386, 16, 10), theme.MUTED, 6)
 
     def draw(self, cr, skinned):
         lang = self.lang
-        for key, rect in (("pointer", (117, 177, 126, 19)), ("wheel_speed", (117, 257, 126, 19)),
-                          ("fire_speed", (117, 345, 126, 19)), ("macro_name", (415, 177, 106, 19)),
-                          ("macro_list", (415, 245, 106, 19)), ("key_list", (630, 137, 106, 19))):
-            look.label(cr, tr(key, lang), rect)
+        for key, rect, own in (("pointer", (117, 177, 126, 19), (64, 179, 300, 16)),
+                               ("wheel_speed", (117, 257, 126, 19), (64, 259, 300, 16)),
+                               ("fire_speed", (117, 345, 126, 19), (64, 341, 300, 16)),
+                               ("macro_name", (415, 177, 106, 19), (417, 181, 120, 16)),
+                               ("macro_list", (415, 245, 106, 19), (417, 249, 120, 16)),
+                               ("key_list", (630, 137, 106, 19), (631, 140, 120, 16))):
+            self.title(cr, key, rect, skinned, own)
         look.label(cr, tr("while_held", lang), (652, 412, 120, 18), align="left")
         look.label(cr, tr("repeat_on", lang), (652, 432, 100, 18), align="left")
         look.label(cr, tr("repeat_times", lang), (630, 456, 68, 19), align="left")
+        ms = self.profile.fire_ms
+        if not skinned:
+            self.draw_controls(cr, ms)
+            self.draw_recording(cr)
+            return
         look.slider_thumb(cr, POINTER[self.profile.pointer_speed - 1])
         look.slider_thumb(cr, WHEEL[self.profile.wheel_speed - 1])
-        ms = self.profile.fire_ms
         cr.set_source_rgb(0.9, 0.05, 0.05)
         look.rounded_rect(cr, 63, 374, max(3, 194 * ms / 300), 4, 2)
         cr.fill()
@@ -338,6 +323,27 @@ class AdvancedPage(Page):
         cr.rectangle(x + 0.5, y + 0.5, w - 1, h - 1)
         cr.stroke()
         look.label(cr, "%dms" % ms, FIRE_VALUE)
+        self.draw_recording(cr)
+
+    def draw_controls(self, cr, ms):
+        """Sliders and fire speed in thorx9's own look."""
+        for row, value in ((POINTER, self.profile.pointer_speed), (WHEEL, self.profile.wheel_speed)):
+            (x0, y, w, h), x1 = row[0], row[-1][0] + row[-1][2] / 2
+            cx0, cy = x0 + w / 2, y + h / 2
+            theme.track(cr, cx0 - 6, x1 + 6, cy, (value - 1) / (len(row) - 1))
+            x, _, w, _ = row[value - 1]
+            theme.thumb(cr, x + w / 2, cy)
+        fx, fy, fw, fh = FIRE
+        theme.track(cr, fx, fx + fw, 376, ms / 300)
+        theme.thumb(cr, fx + fw * min(ms, 300) / 300, 376)
+        x, y, w, h = FIRE_VALUE
+        theme.field(cr, (x, y - 1, w + 4, h + 2), theme.ACCENT)
+        theme.text(cr, "%d ms" % ms, (x, y - 1, w + 4, h + 2), theme.TEXT, 8, True)
+        hot = self.app.hover
+        for rect, up in (((319, 361, 20, 16), True), ((319, 378, 24, 16), False)):
+            theme.stepper(cr, (rect[0], rect[1], 22, 16), up, hot is not None and hot.rect == rect)
+
+    def draw_recording(self, cr):
         if self.recording and int(self.app.clock() * 2) % 2:
             cr.set_source_rgb(1, 0.1, 0.1)
             cr.arc(625, 382, 4, 0, 6.3)

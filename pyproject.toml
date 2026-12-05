@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "thorx9"
-version = "1.0.3"
+version = "1.1.1"
 description = "Linux configuration tool for the Fantech X9 Thor gaming mouse"
 readme = "README.md"
 license = {text = "MIT"}
@@ -22,3 +22,6 @@ thorx9 = "thorx9.cli:main"
 
 [tool.setuptools]
 packages = ["thorx9", "thorx9.ui"]
+
+[tool.setuptools.package-data]
+"thorx9.ui" = ["assets/*.svg"]

@@ -117,7 +117,21 @@ def cmd_gui(args):
 
 def cmd_import_skin(args):
     from . import skinfiles
-    print("skin copied to", skinfiles.import_skin(args.path))
+    path = args.path
+    if path is None:
+        path = next((p for p in skinfiles.wine_installs() if os.path.isdir(p)), None)
+        if path is None:
+            raise SystemExit("official software not found in ~/.wine or ~/.wine-fantech; give its folder")
+    print("skin copied to", skinfiles.import_skin(path))
+    print("the window now uses the official look; `thorx9 remove-skin` switches back")
+
+
+def cmd_remove_skin(args):
+    from . import skinfiles
+    if skinfiles.remove_skin():
+        print("official skin removed; the window uses thorx9's own look")
+    else:
+        print("no imported skin")
 
 
 def cmd_install_udev(args):
@@ -172,8 +186,10 @@ def build_parser():
     i.set_defaults(func=cmd_import)
     sub.add_parser("daemon", help="run the button service (media keys, shortcuts, macros)").set_defaults(func=cmd_daemon)
     s = sub.add_parser("import-skin", help="copy the official software's skin for the original look")
-    s.add_argument("path", help="folder of the official software (or its 'skins' folder)")
+    s.add_argument("path", nargs="?", help="folder of the official software or its 'skins' folder "
+                                           "(default: look for a Wine install)")
     s.set_defaults(func=cmd_import_skin)
+    sub.add_parser("remove-skin", help="go back to thorx9's own look").set_defaults(func=cmd_remove_skin)
     sub.add_parser("install-udev", help="print the command that grants access to the mouse").set_defaults(func=cmd_install_udev)
     inst = sub.add_parser("install", help="add a menu entry (and optionally the background service)")
     inst.add_argument("--service", action="store_true", help="also enable the systemd user service")

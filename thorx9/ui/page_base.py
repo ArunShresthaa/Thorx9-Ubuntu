@@ -7,6 +7,7 @@ from gi.repository import Gdk, Gtk  # noqa: E402
 
 from .. import functions, model  # noqa: E402
 from . import skin as look  # noqa: E402
+from . import theme  # noqa: E402
 from .canvas import Page  # noqa: E402
 from .strings import tr  # noqa: E402
 
@@ -116,35 +117,29 @@ class BasePage(Page):
 
     def draw_lookalike(self, cr):
         for i in range(7):
-            look.label(cr, str(i + 1), (248, ROWS[i][1], 20, 25), look.RED, 14, True)
-        look.mouse_picture(cr, 50, 165, 160, 310)
-        look.ribbon(cr, (540, 146, 106, 19))
-        look.ribbon(cr, (540, 236, 106, 19))
-        cr.set_source_rgb(0.4, 0.4, 0.4)
-        look.rounded_rect(cr, 530, 175, 166, 36, 8)
-        cr.set_line_width(1.5)
-        cr.stroke()
-        cr.set_source_rgb(0.1, 0.1, 0.1)
-        cr.rectangle(COLS[0], CHART_BOTTOM - 12 * CELL, COLS[-1] - COLS[0], 12 * CELL)
-        cr.fill()
-        cr.set_source_rgb(0.75, 0.75, 0.75)
+            theme.text(cr, str(i + 1), (248, ROWS[i][1], 20, 25), theme.ACCENT_HI, 13, True)
+        theme.mouse(cr, 50, 165, 160, 310, theme.ACCENT)
+        theme.field(cr, (530, 175, 166, 36))
+        x0, x1, top = COLS[0], COLS[-1], CHART_BOTTOM - 12 * CELL
+        theme.box(cr, (x0 - 1, top - 1, x1 - x0 + 2, 12 * CELL + 2), 3, (0.043, 0.047, 0.059), theme.FIELD_EDGE)
+        cr.set_source_rgba(1, 1, 1, 0.06)
         cr.set_line_width(1)
-        for j in range(13):
-            cr.move_to(COLS[0], CHART_BOTTOM - CELL * j + 0.5)
-            cr.line_to(COLS[-1], CHART_BOTTOM - CELL * j + 0.5)
-        for x in COLS:
-            cr.move_to(x + 0.5, CHART_BOTTOM - 12 * CELL)
+        for j in range(1, 12):
+            cr.move_to(x0, CHART_BOTTOM - CELL * j + 0.5)
+            cr.line_to(x1, CHART_BOTTOM - CELL * j + 0.5)
+        for x in COLS[1:-1]:
+            cr.move_to(x + 0.5, top)
             cr.line_to(x + 0.5, CHART_BOTTOM)
         cr.stroke()
         for j, v in enumerate(model.DPI_STEPS):
-            look.label(cr, str(v), (520, CHART_BOTTOM - CELL * (j + 1), 32, CELL), look.WHITE, 6, align="right")
+            theme.text(cr, str(v), (518, CHART_BOTTOM - CELL * (j + 1), 34, CELL), theme.MUTED, 6, align="right")
         for i in range(6):
-            look.label(cr, "DPI%d" % (i + 1), (COLS[i] - 2, 461, 30, 12), look.WHITE, 6)
+            theme.text(cr, "DPI%d" % (i + 1), (COLS[i] - 2, 461, 30, 12), theme.MUTED, 6, True)
 
     def draw(self, cr, skinned):
         lang = self.lang
-        look.label(cr, tr("wheel_func", lang), (540, 146, 106, 19))
-        look.label(cr, tr("dpi_set", lang), (540, 236, 106, 19))
+        self.title(cr, "wheel_func", (540, 146, 106, 19), skinned, (540, 148, 146, 16))
+        self.title(cr, "dpi_set", (540, 236, 106, 19), skinned, (540, 238, 146, 16))
         look.label(cr, tr("scroll", lang), (558, 181, 50, 20), align="left")
         look.label(cr, tr("volume", lang), (626, 181, 64, 20), align="left")
         for i, (x, y, w, h) in enumerate(ROWS):
@@ -155,9 +150,12 @@ class BasePage(Page):
             x0, x1 = COLS[i], COLS[i + 1]
             top = CHART_BOTTOM - CELL * (level.step + 1)
             cr.set_source_rgb(*[c / 255 for c in level.color])
-            cr.rectangle(x0 + 1, top, x1 - x0 - 1, CHART_BOTTOM - top)
+            if skinned:
+                cr.rectangle(x0 + 1, top, x1 - x0 - 1, CHART_BOTTOM - top)
+            else:
+                look.rounded_rect(cr, x0 + 2, top + 1, x1 - x0 - 3, CHART_BOTTOM - top - 1, 2)
             cr.fill()
-            cr.set_source_rgb(0, 0, 0)
+            cr.set_source_rgba(0, 0, 0, 1 if skinned else 0.35)
             cr.set_line_width(1)
             for j in range(level.step + 1):
                 cr.move_to(x0 + 1, CHART_BOTTOM - CELL * j - 12.5)
@@ -165,7 +163,10 @@ class BasePage(Page):
             cr.stroke()
         for i, (x, y, w, h) in enumerate(SWATCH):
             cr.set_source_rgb(*[c / 255 for c in self.profile.dpi[i].color])
-            cr.rectangle(x, y, w, h)
+            if skinned:
+                cr.rectangle(x, y, w, h)
+            else:
+                look.rounded_rect(cr, x, y, w, h, 4)
             cr.fill()
         hot = self.app.hover
         if hot is not None and isinstance(hot.tag, tuple):

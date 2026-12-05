@@ -39,6 +39,15 @@ class Page:
         self.hotspots = []
 
     # helpers for subclasses
+    def title(self, cr, key, rect, skinned, own_rect=None):
+        """A group heading: text on the skin's ribbon, or thorx9's own section heading."""
+        from . import skin as look, theme
+        from .strings import tr
+        if skinned:
+            look.label(cr, tr(key, self.lang), rect)
+        else:
+            theme.section(cr, tr(key, self.lang), own_rect or rect)
+
     def add(self, *args, **kwargs):
         h = Hotspot(*args, **kwargs)
         self.hotspots.append(h)

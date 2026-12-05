@@ -12,6 +12,7 @@ from gi.repository import Gdk, GLib, Gtk  # noqa: E402
 
 from .. import device, model, service  # noqa: E402
 from . import skin as look  # noqa: E402
+from . import theme  # noqa: E402
 from .canvas import Hotspot  # noqa: E402
 from .page_advanced import AdvancedPage  # noqa: E402
 from .page_base import BasePage  # noqa: E402
@@ -22,7 +23,7 @@ WIDTH, HEIGHT = 800, 600
 PROFILE_BUTTONS = [(50, 506, 47, 25), (105, 506, 47, 25), (160, 506, 47, 25), (215, 506, 47, 25), (271, 506, 47, 25)]
 TABS = [("base", (48, 115, 136, 33)), ("advanced", (185, 115, 135, 33)), ("lighting", (321, 115, 136, 33))]
 
-CSS = b"""
+CSS_SKIN = b"""
 .thorx9-entry { background: #050505; color: #fff; border: 1px solid #3a3a3a; border-radius: 0;
                 padding: 0 3px; min-height: 0; font: 9pt Arial; box-shadow: none; }
 .thorx9-entry:focus { border-color: #d00; }
@@ -33,6 +34,23 @@ CSS = b"""
 menu, .menu { background: #2a2a2a; color: #fff; border: 1px solid #555; font: 9pt Arial; }
 menu menuitem { padding: 3px 18px 3px 10px; }
 menu menuitem:hover { background: #c00000; color: #fff; }
+"""
+
+# thorx9's own look (see theme.py)
+CSS_THEME = b"""
+.thorx9-entry { background: #16191e; color: #e9ebef; border: 1px solid #333740; border-radius: 4px;
+                padding: 0 4px; min-height: 0; font: 9pt Ubuntu, "Noto Sans", Sans; box-shadow: none; }
+.thorx9-entry:focus { border-color: #e3132a; }
+.thorx9-scroll { background: #101216; border: 1px solid #262a31; border-radius: 6px; }
+.thorx9-list, .thorx9-list row { background: #101216; color: #e9ebef; font: 9pt Ubuntu, "Noto Sans", Sans; }
+.thorx9-list row { padding: 2px 6px; min-height: 0; border-radius: 4px; }
+.thorx9-list row:hover { background: #1b1e24; }
+.thorx9-list row:selected { background: #e3132a; color: #fff; }
+menu, .menu { background: #15171c; color: #e9ebef; border: 1px solid #2d3139; border-radius: 6px;
+              font: 9pt Ubuntu, "Noto Sans", Sans; padding: 4px 0; }
+menu menuitem { padding: 5px 20px 5px 12px; }
+menu menuitem:hover { background: #e3132a; color: #fff; }
+menu menuitem:disabled { color: #5a5f69; }
 """
 
 
@@ -49,7 +67,7 @@ class App:
         self.started = time.monotonic()
 
         provider = Gtk.CssProvider()
-        provider.load_from_data(CSS)
+        provider.load_from_data(CSS_SKIN if self.skin.available else CSS_THEME)
         Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), provider,
                                                  Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
         self.window = Gtk.Window(title="Thor X9 Control")
@@ -57,7 +75,10 @@ class App:
         self.window.set_resizable(False)
         self.window.set_size_request(WIDTH, HEIGHT)
         self.window.set_position(Gtk.WindowPosition.CENTER)
-        self.window.set_icon_name("thorx9" if Gtk.IconTheme.get_default().has_icon("thorx9") else "input-mouse")
+        try:
+            self.window.set_icon_from_file(theme.ICON)
+        except GLib.Error:
+            self.window.set_icon_name("input-mouse")
         self.window.connect("destroy", self.on_destroy)
         self.window.connect("key-press-event", lambda w, e: self.page.key_event(e, True))
         self.window.connect("key-release-event", lambda w, e: self.page.key_event(e, False))
@@ -126,8 +147,8 @@ class App:
                               text=lambda n=name: tr("tab." + n, lang())))
         hs.append(Hotspot((684, 18, 32, 32), "window", self.window.iconify, tag="minimize"))
         hs.append(Hotspot((719, 18, 32, 32), "window", self.window.close, tag="close"))
-        hs.append(Hotspot((647, 92, 49, 14), "plain", lambda: self.set_language("ja"), lambda: lang() == "ja"))
-        hs.append(Hotspot((710, 92, 49, 14), "plain", lambda: self.set_language("en"), lambda: lang() == "en"))
+        hs.append(Hotspot((647, 92, 49, 14), "plain", lambda: self.set_language("ja"), lambda: lang() == "ja", tag="lang:日本語"))
+        hs.append(Hotspot((710, 92, 49, 14), "plain", lambda: self.set_language("en"), lambda: lang() == "en", tag="lang:English"))
         for i, rect in enumerate(PROFILE_BUTTONS):
             hs.append(Hotspot(rect, "push", lambda i=i: self.switch_profile(i), lambda i=i: self.settings.current == i,
                               text=lambda i=i: model.PROFILE_NAMES[i][1 if lang() == "ja" else 0]))
@@ -309,10 +330,11 @@ class App:
     def paint(self, cr):
         name = self.page.name
         skinned = self.skin.available
+        look.DEFAULT_FAMILY = "Arial" if skinned else theme.FONT
         if skinned:
             self.skin.paint_page(cr, name)
         else:
-            look.chrome(cr, WIDTH)
+            theme.background(cr, WIDTH, HEIGHT, name)
             self.page.draw_lookalike(cr)
 
         base = self.pages["base"]
@@ -337,24 +359,21 @@ class App:
     def paint_lookalike(self, cr, h, st):
         k = h.kind
         if k == "push":
-            look.push_button(cr, h.rect, st)
+            theme.push_button(cr, h.rect, st)
         elif k == "tab":
-            look.tab(cr, h.rect, st)
+            theme.tab(cr, h.rect, st)
         elif k == "check":
-            look.checkbox(cr, h.rect, st == "active", st == "hover")
+            theme.checkbox(cr, h.rect, st == "active", st == "hover")
         elif k == "radio":
-            look.radio(cr, h.rect, st == "active", st == "hover")
+            theme.radio(cr, h.rect, st == "active", st == "hover")
         elif k == "dropdown":
-            look.dropdown(cr, h.rect, st)
+            theme.dropdown(cr, h.rect, st)
         elif k == "badge":
-            look.badge(cr, h.rect, h.tag[1] + 1, st != "normal")
+            theme.badge(cr, h.rect, h.tag[1] + 1, st != "normal")
         elif k == "window":
-            look.window_button(cr, h.rect, h.tag, st)
-        elif k == "plain" and h.is_on is not None and st == "active":
-            x, y, w, hh = h.rect
-            cr.set_source_rgb(*look.RED)
-            cr.rectangle(x, y + hh - 1, w, 1)
-            cr.fill()
+            theme.window_button(cr, h.rect, h.tag, st)
+        elif k == "plain" and isinstance(h.tag, str) and h.tag.startswith("lang:"):
+            theme.language(cr, h.rect, h.tag[5:], st)
 
     def on_destroy(self, *_):
         Gtk.main_quit()

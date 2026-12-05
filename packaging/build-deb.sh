@@ -24,7 +24,7 @@ chmod 755 "$PKG/usr/bin/thorx9"
 # system integration
 install -m 644 "$ROOT/packaging/70-thorx9.rules" "$PKG/usr/lib/udev/rules.d/70-thorx9.rules"
 echo uinput > "$PKG/usr/lib/modules-load.d/thorx9.conf"
-install -m 644 "$ROOT/packaging/thorx9.svg" "$PKG/usr/share/icons/hicolor/scalable/apps/thorx9.svg"
+install -m 644 "$ROOT/thorx9/ui/assets/thorx9.svg" "$PKG/usr/share/icons/hicolor/scalable/apps/thorx9.svg"
 cat > "$PKG/usr/share/applications/thorx9.desktop" <<'EOF'
 [Desktop Entry]
 Type=Application

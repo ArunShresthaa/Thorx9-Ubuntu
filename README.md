@@ -66,7 +66,7 @@ thorx9 export FILE        save all profiles and macros;  thorx9 import FILE to l
 thorx9 dump [1-5]         print the HID reports a profile produces
 thorx9 daemon             run the button service in the foreground
 thorx9 install --service  menu entry + systemd user service (starts at login)
-thorx9 import-skin DIR    use the official software's look (see below)
+thorx9 import-skin [DIR]  use the official software's look (see below); remove-skin undoes it
 ```
 
 ## Media keys, shortcuts and macros
@@ -79,12 +79,16 @@ so these buttons keep working after you close the window. `thorx9 status` shows 
 
 ## Look
 
-The official software paints its window from skin pictures. When those are on this computer, thorx9 uses them and looks
-identical. Otherwise it draws a close look-alike. thorx9 does not ship any Fantech artwork. To use the skin:
+thorx9 has its own dark design with a red accent, laid out like the official software so everything is where Fantech
+users expect it. All artwork, including the app icon, is original and MIT licensed.
 
-* install the official software with Wine (thorx9 finds it in `~/.wine` or `~/.wine-fantech`), or
-* copy it once with `thorx9 import-skin "<folder of the official software>"`, which puts it in `~/.config/thorx9/skin`, or
-* set `THORX9_SKIN_DIR`. `THORX9_NO_SKIN=1` forces the look-alike.
+If you have the official software's skin on your computer, thorx9 can use it instead to look exactly like the Windows
+app. thorx9 never ships Fantech artwork; the skin stays on your machine:
+
+* `thorx9 import-skin "<folder of the official software>"` copies it to `~/.config/thorx9/skin`. Without a folder it
+  looks for the official software installed with Wine (`~/.wine` or `~/.wine-fantech`).
+* `thorx9 remove-skin` goes back to thorx9's own design.
+* `THORX9_SKIN_DIR` points at a skin folder for one run; `THORX9_NO_SKIN=1` ignores any skin.
 
 ## Notes
 
