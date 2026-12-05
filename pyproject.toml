@@ -8,8 +8,13 @@ version = "1.0.1"
 description = "Linux configuration tool for the Fantech X9 Thor gaming mouse"
 readme = "README.md"
 license = {text = "MIT"}
+authors = [{name = "Arun Shrestha"}]
 requires-python = ">=3.8"
 # GTK bindings (PyGObject, pycairo) come from the system packages, see README.
+
+[project.urls]
+Homepage = "https://www.sthaarun.com.np"
+GitHub = "https://github.com/ArunShresthaa"
 
 [project.scripts]
 thorx9 = "thorx9.cli:main"

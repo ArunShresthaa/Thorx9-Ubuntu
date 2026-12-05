@@ -49,7 +49,8 @@ NoDisplay=true
 X-GNOME-Autostart-enabled=true
 EOF
 install -m 644 "$ROOT/README.md" "$PKG/usr/share/doc/thorx9/README.md"
-{ echo "thorx9 - Linux configuration tool for the Fantech X9 Thor"; echo; cat "$ROOT/LICENSE"; } \
+{ echo "thorx9 - Linux configuration tool for the Fantech X9 Thor"; echo "Developer: Arun Shrestha";
+  echo "Website: https://www.sthaarun.com.np"; echo "GitHub: https://github.com/ArunShresthaa"; echo; cat "$ROOT/LICENSE"; } \
     > "$PKG/usr/share/doc/thorx9/copyright"
 
 # package metadata
@@ -60,7 +61,8 @@ Version: $VERSION
 Architecture: all
 Section: utils
 Priority: optional
-Maintainer: Er. Arun Kumar Shrestha <thorx9@users.noreply.local>
+Maintainer: Arun Shrestha <ArunShresthaa@users.noreply.github.com>
+Homepage: https://www.sthaarun.com.np
 Installed-Size: $SIZE
 Depends: python3 (>= 3.8), python3-gi, python3-gi-cairo, gir1.2-gtk-3.0, udev
 Recommends: kmod

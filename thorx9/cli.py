@@ -7,7 +7,7 @@ import shutil
 import subprocess
 import sys
 
-from . import __version__, device, functions, model, protocol, service
+from . import __github__, __version__, __website__, __author__, device, functions, model, protocol, service
 
 UDEV_RULES = """\
 # thorx9: give the logged-in user access to the Fantech X9 Thor
@@ -150,7 +150,7 @@ def cmd_install(args):
 
 def build_parser():
     p = argparse.ArgumentParser(prog="thorx9", description="Configure the Fantech X9 Thor gaming mouse.")
-    p.add_argument("--version", action="version", version="thorx9 " + __version__)
+    p.add_argument("--version", action="version", version="thorx9 %s by %s (%s, %s)" % (__version__, __author__, __website__.split("//")[1], __github__.split("//")[1]))
     sub = p.add_subparsers(dest="command")
     sub.add_parser("gui", help="open the configuration window (default)").set_defaults(func=cmd_gui)
     sub.add_parser("status", help="show the mouse and the current profile").set_defaults(func=cmd_status)

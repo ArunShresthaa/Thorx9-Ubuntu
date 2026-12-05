@@ -102,6 +102,10 @@ encoder against traffic captured from the official software.
 python3 -m unittest discover -s tests
 ```
 
+## Developer
+
+**Arun Shrestha**, [www.sthaarun.com.np](https://www.sthaarun.com.np), GitHub [@ArunShresthaa](https://github.com/ArunShresthaa)
+
 ## License
 
-MIT
+MIT, see [LICENSE](LICENSE).
