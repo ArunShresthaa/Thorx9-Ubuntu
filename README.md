@@ -1,0 +1,90 @@
+# thorx9
+
+A Linux configuration tool for the **Fantech X9 Thor** gaming mouse (USB `18f8:0fc0` and `18f8:1086`).
+It has every feature of the official Windows software, in a window with the same layout, plus a command line.
+
+| Official feature | thorx9 |
+|---|---|
+| 7 programmable buttons: mouse buttons, Back/Forward, DPI Loop/+/-, Show Desktop, Double click, Fire, off | ✔ (run by the mouse) |
+| Media keys (Browser, Player, Mail, Vol±, Previous/Next, Mute, Play/Pause, Calculator) | ✔ (run by thorx9) |
+| Shortcuts (Copy, Paste, Select All, Undo, Find, Close Window, My Computer, Lock PC) | ✔ (run by thorx9) |
+| Macros: record, edit delays, Run till Release, Repeat × N, import/export | ✔ (run by thorx9) |
+| Wheel as scroll or volume | ✔ |
+| 6 DPI levels 200–4800, on/off, active level, colour | ✔ |
+| LED: Fixed (breathing) / Cyclic / Static / OFF, 1–6 s, 7-colour cycle selection | ✔ |
+| Fire (auto-click) speed 0–300 ms | ✔ |
+| Pointer precision, wheel speed | ✔ (desktop / virtual wheel) |
+| Five profiles (Cfg1–3, Media, Game) with factory defaults, Import/Export Cfg, Reset | ✔ |
+| English / 日本語 | ✔ |
+
+## Requirements
+
+Python 3.8+ and GTK 3 bindings from your distribution. No pip packages are needed.
+
+```
+sudo apt install python3-gi python3-gi-cairo gir1.2-gtk-3.0     # Debian / Ubuntu
+sudo pacman -S python-gobject python-cairo gtk3                 # Arch
+sudo dnf install python3-gobject python3-cairo gtk3             # Fedora
+```
+
+## Quick start
+
+```
+bin/thorx9 install-udev      # prints a sudo command that gives you access to the mouse; run it, replug the mouse
+bin/thorx9                   # open the window
+```
+
+`bin/thorx9` runs from the source folder. To install it as a command instead: `pip install --user .`
+(then `thorx9 …`). `bin/thorx9 install` adds a menu entry.
+
+## Command line
+
+```
+thorx9                    open the window (same as: thorx9 gui)
+thorx9 status             mouse connection and the current profile
+thorx9 apply [1-5]        write the current (or given) profile to the mouse
+thorx9 reset [1-5]        restore a profile's factory defaults
+thorx9 export FILE        save all profiles and macros;  thorx9 import FILE to load them
+thorx9 dump [1-5]         print the HID reports a profile produces
+thorx9 daemon             run the button service in the foreground
+thorx9 install --service  menu entry + systemd user service (starts at login)
+thorx9 import-skin DIR    use the official software's look (see below)
+```
+
+## Media keys, shortcuts and macros
+
+The mouse can only run the basic functions itself. For the others it reports the button press, and the computer
+answers by asking the mouse to send the key (that is also how the official software works). So these buttons work while
+the thorx9 window is open, or always if the service runs: `thorx9 install --service`
+(`systemctl --user status thorx9`). Only one thorx9 process serves the buttons at a time.
+
+## Look
+
+The official software paints its window from skin pictures. When those are on this computer, thorx9 uses them and looks
+identical. Otherwise it draws a close look-alike. thorx9 does not ship any Fantech artwork. To use the skin:
+
+* install the official software with Wine (thorx9 finds it in `~/.wine` or `~/.wine-fantech`), or
+* copy it once with `thorx9 import-skin "<folder of the official software>"`, which puts it in `~/.config/thorx9/skin`, or
+* set `THORX9_SKIN_DIR`. `THORX9_NO_SKIN=1` forces the look-alike.
+
+## Notes
+
+* Pointer precision sets GNOME's mouse speed (`org.gnome.desktop.peripherals.mouse speed`).
+* Wheel speed above 3 adds scroll steps through a virtual wheel. That needs `/dev/uinput` access, which the udev rule
+  from `install-udev` grants (the `uinput` module must be loaded). Speeds below 3 behave like 3.
+* Settings live in `~/.config/thorx9/config.json`.
+
+## Protocol
+
+See `thorx9/protocol.py`. All commands are 8-byte HID feature reports (id 7) on interface 1. `tests/` checks the
+encoder against traffic captured from the official software.
+
+## Development
+
+```
+python3 -m unittest discover -s tests
+```
+
+## License
+
+MIT

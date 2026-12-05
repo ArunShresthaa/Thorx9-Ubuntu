@@ -1,0 +1,51 @@
+"""UI texts (English / Japanese, as in the official software)."""
+
+TEXT = {
+    "tab.base": ("Base Setting", "基本設定"),
+    "tab.advanced": ("Advanced Setting", "詳細設定"),
+    "tab.lighting": ("LED Setting", "LED"),
+    "apply": ("Apply", "適用"),
+    "cancel": ("Cancel", "キャンセル"),
+    "export_cfg": ("Export Cfg", "書き出し"),
+    "import_cfg": ("Import Cfg", "取り込み"),
+    "reset": ("Reset", "初期設定へ戻す"),
+    "wheel_func": ("Wheel Func", "ホイールの設定"),
+    "scroll": ("Scroll", "ホイール"),
+    "volume": ("volume", "ボリューム"),
+    "dpi_set": ("DPI Set", "DPIの設定"),
+    "pointer": ("Pointer precision", "カーソルの速度"),
+    "wheel_speed": ("Wheel Speed", "スクロールする速度"),
+    "fire_speed": ("Fire Speed", "連打間隔時間"),
+    "macro_name": ("Name", "マクロ"),
+    "macro_list": ("Name List", "マクロリスト"),
+    "key_list": ("Key List", "キーリスト"),
+    "import": ("Import", "インポート"),
+    "export": ("Export", "エクスポート"),
+    "new": ("New", "新規"),
+    "delete": ("Delete", "削除"),
+    "record": ("Record", "記録"),
+    "stop": ("Stop", "停止"),
+    "save": ("Save", "セーブ"),
+    "while_held": ("Run till Release", "リリースまで押し続く"),
+    "repeat_on": ("Repeat On", "繰り返し"),
+    "repeat_times": ("Re-Times", "繰り返し回数"),
+    "led_show": ("Cyclic-LED Show", "LED点灯"),
+    "dpi_working": ("DPI Working", "DPI"),
+    "cycle_switch": ("Cyclic-LED Switch", "循環カラー"),
+    "led_type": ("LED Type Select", "発光パターン"),
+    "led.fixed": ("Fixed", "現在カラー循環"),
+    "led.cyclic": ("Cyclic", "一定周期循環"),
+    "led.static": ("Static", "常時点灯"),
+    "led.off": ("OFF", "全て消灯"),
+    "need_left": ("At least one button must stay Left Button.", "少なくとも一個のボタンは「クリック」である"),
+    "applied": ("Settings written to the mouse.", "マウスに設定を書き込みました。"),
+    "not_found": ("Mouse not connected.", "マウスが見つかりません。"),
+    "service_elsewhere": ("Button service is running in the background.", "バックグラウンドでボタンサービス実行中。"),
+    "step_delay": ("Delay before the selected step (ms)", "選択したステップの遅延 (ms)"),
+    "total_time": ("Total macro time (ms)", "マクロ合計時間 (ms)"),
+}
+
+
+def tr(key, lang="en"):
+    en, ja = TEXT.get(key, (key, key))
+    return ja if lang == "ja" else en

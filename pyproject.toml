@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "thorx9"
+version = "1.0.0"
+description = "Linux configuration tool for the Fantech X9 Thor gaming mouse"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.8"
+# GTK bindings (PyGObject, pycairo) come from the system packages, see README.
+
+[project.scripts]
+thorx9 = "thorx9.cli:main"
+
+[tool.setuptools]
+packages = ["thorx9", "thorx9.ui"]

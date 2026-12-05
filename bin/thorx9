@@ -1,0 +1,7 @@
+#!/bin/sh
+# Run thorx9 from the source folder without installing it.
+# Uses the system Python, which has the GTK bindings (python3-gi).
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+PY=/usr/bin/python3
+[ -x "$PY" ] || PY=python3
+PYTHONPATH="$ROOT${PYTHONPATH:+:$PYTHONPATH}" exec "$PY" -m thorx9 "$@"

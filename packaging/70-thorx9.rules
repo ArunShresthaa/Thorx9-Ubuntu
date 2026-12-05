@@ -1,0 +1,5 @@
+# thorx9: let members of 'users' configure the Fantech X9 Thor
+KERNEL=="hidraw*", ATTRS{idVendor}=="18f8", ATTRS{idProduct}=="1086", GROUP="users", MODE="0660"
+KERNEL=="hidraw*", ATTRS{idVendor}=="18f8", ATTRS{idProduct}=="0fc0", GROUP="users", MODE="0660"
+# optional: wheel speeds above 3 use a virtual wheel
+KERNEL=="uinput", GROUP="users", MODE="0660"

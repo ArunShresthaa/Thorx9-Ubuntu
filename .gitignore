@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+build/
+dist/
+*.egg-info/
+# never commit the vendor software or its artwork
+*.exe
+skin/
