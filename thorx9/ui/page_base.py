@@ -14,6 +14,10 @@ from .strings import tr  # noqa: E402
 ROWS = [(277, 204 + 28 * i, 150, 25) for i in range(7)]
 BADGES = [(91, 225, 20, 20), (125, 236, 20, 20), (156, 225, 20, 20), (53, 292, 22, 22),
           (58, 328, 20, 20), (136, 314, 20, 20), (139, 284, 20, 20)]
+# The official picture labels the two buttons behind the wheel the wrong way round: the
+# front one (nearer the wheel) is button 6, the rear one button 7 (checked on the mouse).
+# thorx9's own look puts the numbers where the buttons are; the skin keeps its picture.
+BADGES_THEME = BADGES[:5] + [BADGES[6], BADGES[5]]
 COLS = [562, 589, 614, 640, 666, 692, 719]           # DPI chart column edges
 CHART_BOTTOM, CELL = 457, 13
 ENABLE = [(x, 267, 20, 30) for x in (565, 592, 618, 644, 670, 696)]
@@ -29,7 +33,7 @@ class BasePage(Page):
         self.hover_button = None
         for i, r in enumerate(ROWS):
             self.add(r, "dropdown", on_click=lambda i=i: self.open_menu(i), tag=("button", i))
-        for i, r in enumerate(BADGES):
+        for i, r in enumerate(BADGES if app.skin.available else BADGES_THEME):
             self.add(r, "badge", on_click=lambda i=i: self.open_menu(i), tag=("button", i))
         self.add((538, 183, 16, 16), "check", lambda: self.set_wheel("scroll"), lambda: self.profile.wheel == "scroll")
         self.add((607, 183, 16, 16), "check", lambda: self.set_wheel("volume"), lambda: self.profile.wheel == "volume")

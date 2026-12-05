@@ -401,13 +401,21 @@ def mouse(cr, x, y, w, h, light=ACCENT):
     cr.set_source_rgba(0, 0, 0, 0.55)
     cr.stroke()
 
-    # DPI buttons behind the wheel
-    for cy in (96, 118):
-        look.rounded_rect(cr, 72, cy - 6, 16, 12, 4)
+    # the two buttons behind the wheel, marked + (front, button 6) and - (rear, button 7)
+    for cy, plus in ((125, True), (152, False)):
+        look.rounded_rect(cr, 70, cy - 9, 20, 18, 5)
         cr.set_source_rgb(0.07, 0.075, 0.09)
         cr.fill_preserve()
-        cr.set_source_rgba(1, 1, 1, 0.12)
+        cr.set_source_rgba(1, 1, 1, 0.14)
         cr.set_line_width(1)
+        cr.stroke()
+        cr.set_source_rgba(1, 1, 1, 0.55)
+        cr.set_line_width(1.8)
+        cr.move_to(75, cy)
+        cr.line_to(85, cy)
+        if plus:
+            cr.move_to(80, cy - 5)
+            cr.line_to(80, cy + 5)
         cr.stroke()
 
     # scroll wheel
