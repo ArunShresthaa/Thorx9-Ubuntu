@@ -3,6 +3,7 @@
 import json
 import time
 
+import cairo
 import gi
 
 gi.require_version("Gtk", "3.0")
@@ -74,9 +75,13 @@ class App:
         self.canvas.connect("button-release-event", self.on_release)
         self.canvas.connect("leave-notify-event", lambda *_: self.set_hover(None))
         overlay.add(self.canvas)
-        layer = Gtk.Fixed()
+        # The text fields and lists sit on a layer above the canvas. The layer catches
+        # clicks only where its widgets are (see shape_layer); everywhere else they reach
+        # the canvas. (GtkOverlay's pass-through also hides the widgets' own clicks on Wayland.)
+        self.layer = layer = Gtk.Fixed()
         overlay.add_overlay(layer)
-        overlay.set_overlay_pass_through(layer, True)
+        layer.connect("size-allocate", lambda *_: GLib.idle_add(self.shape_layer))
+        layer.connect("map", lambda *_: GLib.idle_add(self.shape_layer))
 
         self.pages = {p.name: p for p in (BasePage(self), AdvancedPage(self), LightingPage(self))}
         layer.put(self.pages["advanced"].box, 0, 0)
@@ -94,6 +99,24 @@ class App:
             self.write_profile(self.settings.profile, quiet=True)
         else:
             self.notify(tr("not_found", self.settings.language), 10)
+
+    def shape_layer(self):
+        window = self.layer.get_window()
+        if window is not None and self.layer.get_realized():
+            window.input_shape_combine_region(self.layer_region(), 0, 0)
+        return False
+
+    def layer_region(self):
+        """Where the widget layer takes clicks: the visible widgets of the shown page."""
+        region = cairo.Region()
+        for page_box in self.layer.get_children():
+            if not page_box.get_visible():
+                continue
+            for child in page_box.get_children():
+                if child.get_visible():
+                    r = child.get_allocation()
+                    region.union(cairo.RectangleInt(r.x, r.y, r.width, r.height))
+        return region
 
     # -- common hotspots ----------------------------------------------------------------
     def build_common(self):
@@ -164,6 +187,7 @@ class App:
         self.page.hide()
         self.page = self.pages[name]
         self.page.show()
+        self.shape_layer()
         self.redraw()
 
     def set_language(self, lang):

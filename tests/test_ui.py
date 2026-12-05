@@ -64,6 +64,21 @@ class WindowSmoke(unittest.TestCase):
         finally:
             del os.environ["THORX9_NO_SKIN"]
 
+    def test_widget_layer_takes_clicks_only_over_its_widgets(self):
+        app = self.make_app()
+        app.window.show_all()
+        app.show_page("advanced")
+        while Gtk.events_pending():
+            Gtk.main_iteration()
+        region = app.layer_region()
+        for x, y in ((470, 296), (470, 215), (690, 270)):   # name list, name field, key list
+            self.assertTrue(region.contains_point(x, y), (x, y))
+        for x, y in ((583, 340), (591, 556), (98, 131)):     # Delete, Apply, Base tab
+            self.assertFalse(region.contains_point(x, y), (x, y))
+        app.show_page("base")
+        self.assertTrue(app.layer_region().is_empty())
+        app.window.destroy()
+
     def test_apply_writes_full_profile(self):
         app = self.make_app()
         app.mouse.sent.clear()
