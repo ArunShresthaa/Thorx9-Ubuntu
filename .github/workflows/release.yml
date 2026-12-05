@@ -1,4 +1,5 @@
-# Every push to main: run the tests, build the .deb installer and publish it as a GitHub release.
+# Every push to main: run the tests and build the .deb installer.
+# A GitHub release is published only when the version in thorx9/__init__.py is new.
 name: Build and release
 
 on:
@@ -34,17 +35,13 @@ jobs:
       - name: Build the .deb
         id: build
         run: |
-          BASE="$(sed -n 's/^__version__ = "\(.*\)"/\1/p' thorx9/__init__.py)"
-          # build number in the package version, so each release upgrades the previous one in apt
-          VERSION="${BASE}+${GITHUB_RUN_NUMBER}"
-          THORX9_VERSION="$VERSION" packaging/build-deb.sh
-          # release file names without "+", which GitHub may rewrite
-          FILE="thorx9_${BASE}-build.${GITHUB_RUN_NUMBER}_all.deb"
-          mv "dist/thorx9_${VERSION}_all.deb" "dist/$FILE"
+          VERSION="$(sed -n 's/^__version__ = "\(.*\)"/\1/p' thorx9/__init__.py)"
+          packaging/build-deb.sh
+          FILE="thorx9_${VERSION}_all.deb"
           cp "dist/$FILE" dist/thorx9_latest_all.deb
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "file=$FILE" >> "$GITHUB_OUTPUT"
-          echo "tag=v${BASE}-build.${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+          echo "tag=v${VERSION}" >> "$GITHUB_OUTPUT"
 
       - name: Check the package
         run: |
@@ -61,8 +58,24 @@ jobs:
           name: thorx9-${{ steps.build.outputs.version }}
           path: dist/${{ steps.build.outputs.file }}
 
-      - name: Publish release
+      - name: Is this version new?
+        id: check
         if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.build.outputs.version }}
+        run: |
+          # released already as vX.Y.Z (or, from before, vX.Y.Z-build.N)?
+          if gh release list --limit 1000 --json tagName -q '.[].tagName' \
+              | grep -qxE "v${VERSION//./\\.}(-build\.[0-9]+)?"; then
+            echo "new=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Version $VERSION is already released; not publishing. Raise __version__ in thorx9/__init__.py to release."
+          else
+            echo "new=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publish release
+        if: github.event_name != 'pull_request' && steps.check.outputs.new == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

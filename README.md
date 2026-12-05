@@ -38,7 +38,8 @@ Then open **Thor X9 Control** from the app menu. The package sets up everything:
 logged-in user (no groups needed), the virtual-wheel module, a menu entry, and a background service that starts at
 login so media keys, shortcuts and macros work with the window closed (opening the window also starts it). Remove it with `sudo apt remove thorx9`.
 
-Every push to `main` is tested and built by GitHub Actions, which publishes the installer as a new release.
+Every push to `main` is tested and built by GitHub Actions. A new release is published when `__version__` in
+`thorx9/__init__.py` changes, so to release, raise the version and push.
 To build the package yourself: `packaging/build-deb.sh` (writes `dist/thorx9_<version>_all.deb`; needs only `dpkg-deb`).
 
 ## Run from source
