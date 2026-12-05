@@ -3,6 +3,14 @@
 A Linux configuration tool for the **Fantech X9 Thor** gaming mouse (USB `18f8:0fc0` and `18f8:1086`).
 It has every feature of the official Windows software, in a window with the same layout, plus a command line.
 
+<p align="center">
+  <img src="docs/screenshots/base.png" width="720" alt="Base Setting: button functions, wheel and DPI levels">
+</p>
+<p align="center">
+  <img src="docs/screenshots/advanced.png" width="356" alt="Advanced Setting: pointer, wheel and fire speed, macro editor">
+  <img src="docs/screenshots/lighting.png" width="356" alt="LED Setting: lighting mode, speed, colours and live preview">
+</p>
+
 | Official feature | thorx9 |
 |---|---|
 | 7 programmable buttons: mouse buttons, Back/Forward, DPI Loop/+/-, Show Desktop, Double click, Fire, off | ✔ (run by the mouse) |
@@ -106,6 +114,7 @@ encoder against traffic captured from the official software.
 
 ```
 python3 -m unittest discover -s tests
+python3 tools/screenshots.py      # regenerate docs/screenshots after UI changes
 ```
 
 ## Developer
