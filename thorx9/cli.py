@@ -10,11 +10,10 @@ import sys
 from . import __version__, device, functions, model, protocol, service
 
 UDEV_RULES = """\
-# thorx9: let members of 'users' configure the Fantech X9 Thor
-KERNEL=="hidraw*", ATTRS{idVendor}=="18f8", ATTRS{idProduct}=="1086", GROUP="users", MODE="0660"
-KERNEL=="hidraw*", ATTRS{idVendor}=="18f8", ATTRS{idProduct}=="0fc0", GROUP="users", MODE="0660"
-# optional: wheel speeds above 3 use a virtual wheel
-KERNEL=="uinput", GROUP="users", MODE="0660"
+# thorx9: give the logged-in user access to the Fantech X9 Thor
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="18f8", ATTRS{idProduct}=="0fc0|1086", TAG+="uaccess"
+# wheel speeds above 3 use a virtual wheel
+KERNEL=="uinput", SUBSYSTEM=="misc", TAG+="uaccess", OPTIONS+="static_node=uinput"
 """
 
 SYSTEMD_UNIT = """\
@@ -128,8 +127,6 @@ def cmd_install_udev(args):
     cmd = "sudo install -m 644 %s /etc/udev/rules.d/70-thorx9.rules && sudo udevadm control --reload && " \
           "sudo modprobe uinput && sudo udevadm trigger" % tmp
     print("Run this (needs your password), then replug the mouse:\n\n  " + cmd + "\n")
-    if "users" not in subprocess.run(["id", "-nG"], capture_output=True, text=True).stdout.split():
-        print("You are not in the 'users' group: sudo usermod -aG users $USER  (then log out/in)")
 
 
 def cmd_install(args):

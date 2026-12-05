@@ -168,7 +168,7 @@ class BasePage(Page):
             cr.rectangle(x, y, w, h)
             cr.fill()
         hot = self.app.hover
-        if hot is not None and hot.tag:
+        if hot is not None and isinstance(hot.tag, tuple):
             kind, i = hot.tag
             if kind == "swatch":
                 x, y, w, h = SWATCH[i]

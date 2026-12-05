@@ -56,7 +56,7 @@ class App:
         self.window.set_resizable(False)
         self.window.set_size_request(WIDTH, HEIGHT)
         self.window.set_position(Gtk.WindowPosition.CENTER)
-        self.window.set_icon_name("input-mouse")
+        self.window.set_icon_name("thorx9" if Gtk.IconTheme.get_default().has_icon("thorx9") else "input-mouse")
         self.window.connect("destroy", self.on_destroy)
         self.window.connect("key-press-event", lambda w, e: self.page.key_event(e, True))
         self.window.connect("key-release-event", lambda w, e: self.page.key_event(e, False))

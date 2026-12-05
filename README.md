@@ -17,7 +17,24 @@ It has every feature of the official Windows software, in a window with the same
 | Five profiles (Cfg1–3, Media, Game) with factory defaults, Import/Export Cfg, Reset | ✔ |
 | English / 日本語 | ✔ |
 
-## Requirements
+## Install on Ubuntu / Debian (recommended)
+
+Download `thorx9_<version>_all.deb` and double-click it (it opens in App Center / Software), or run:
+
+```
+sudo apt install ./thorx9_1.0.1_all.deb
+```
+
+Then open **Thor X9 Control** from the app menu. The package sets up everything: access to the mouse for the
+logged-in user (no groups needed), the virtual-wheel module, a menu entry, and a background service that starts at
+login so media keys, shortcuts and macros work with the window closed (log out and in once after installing, or just
+keep the window open). Remove it with `sudo apt remove thorx9`.
+
+To build the package yourself: `packaging/build-deb.sh` (writes `dist/thorx9_<version>_all.deb`; needs only `dpkg-deb`).
+
+## Run from source
+
+### Requirements
 
 Python 3.8+ and GTK 3 bindings from your distribution. No pip packages are needed.
 

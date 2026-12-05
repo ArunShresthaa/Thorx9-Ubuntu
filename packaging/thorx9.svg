@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4a4a50"/>
+      <stop offset="1" stop-color="#141416"/>
+    </linearGradient>
+    <linearGradient id="glow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff3b3b"/>
+      <stop offset="1" stop-color="#b00000"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="26" fill="#0b0b0c"/>
+  <path d="M64 14 C98 14 104 46 102 76 C100 104 84 116 64 116 C44 116 28 104 26 76 C24 46 30 14 64 14 Z"
+        fill="url(#body)" stroke="#6a6a70" stroke-width="2"/>
+  <path d="M64 15 V48" stroke="#6a6a70" stroke-width="2"/>
+  <rect x="58" y="26" width="12" height="26" rx="6" fill="#050505"/>
+  <rect x="61" y="30" width="6" height="18" rx="3" fill="url(#glow)"/>
+  <path d="M31 62 C33 82 37 96 46 106" fill="none" stroke="url(#glow)" stroke-width="4" stroke-linecap="round"/>
+  <path d="M97 62 C95 82 91 96 82 106" fill="none" stroke="url(#glow)" stroke-width="4" stroke-linecap="round"/>
+  <text x="64" y="92" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="bold"
+        text-anchor="middle" fill="#ff2a2a">X9</text>
+</svg>
