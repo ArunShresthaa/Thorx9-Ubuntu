@@ -19,10 +19,11 @@ It has every feature of the official Windows software, in a window with the same
 
 ## Install on Ubuntu / Debian (recommended)
 
-Download `thorx9_<version>_all.deb` and double-click it (it opens in App Center / Software), or run:
+**[Download the latest installer](https://github.com/ArunShresthaa/Thorx9-Ubuntu/releases/latest/download/thorx9_latest_all.deb)**
+(every version is on the [Releases page](https://github.com/ArunShresthaa/Thorx9-Ubuntu/releases)). Double-click the file (it opens in App Center), or run:
 
 ```
-sudo apt install ./thorx9_1.0.1_all.deb
+sudo apt install ./thorx9_latest_all.deb
 ```
 
 Then open **Thor X9 Control** from the app menu. The package sets up everything: access to the mouse for the
@@ -30,6 +31,7 @@ logged-in user (no groups needed), the virtual-wheel module, a menu entry, and a
 login so media keys, shortcuts and macros work with the window closed (log out and in once after installing, or just
 keep the window open). Remove it with `sudo apt remove thorx9`.
 
+Every push to `main` is tested and built by GitHub Actions, which publishes the installer as a new release.
 To build the package yourself: `packaging/build-deb.sh` (writes `dist/thorx9_<version>_all.deb`; needs only `dpkg-deb`).
 
 ## Run from source
@@ -104,7 +106,7 @@ python3 -m unittest discover -s tests
 
 ## Developer
 
-**Arun Shrestha**, [www.sthaarun.com.np](https://www.sthaarun.com.np), GitHub [@ArunShresthaa](https://github.com/ArunShresthaa)
+**Arun Shrestha**, [arunstha547@gmail.com](mailto:arunstha547@gmail.com), [www.sthaarun.com.np](https://www.sthaarun.com.np), GitHub [ArunShresthaa/Thorx9-Ubuntu](https://github.com/ArunShresthaa/Thorx9-Ubuntu)
 
 ## License
 

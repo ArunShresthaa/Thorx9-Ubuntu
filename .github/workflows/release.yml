@@ -1,0 +1,87 @@
+# Every push to main: run the tests, build the .deb installer and publish it as a GitHub release.
+name: Build and release
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install GTK and test tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            python3-gi python3-gi-cairo gir1.2-gtk-3.0 xvfb dpkg-dev desktop-file-utils
+
+      - name: Run tests
+        # xvfb gives the window smoke test a display
+        run: xvfb-run -a /usr/bin/python3 -m unittest discover -s tests -v
+
+      - name: Build the .deb
+        id: build
+        run: |
+          BASE="$(sed -n 's/^__version__ = "\(.*\)"/\1/p' thorx9/__init__.py)"
+          # build number in the package version, so each release upgrades the previous one in apt
+          VERSION="${BASE}+${GITHUB_RUN_NUMBER}"
+          THORX9_VERSION="$VERSION" packaging/build-deb.sh
+          # release file names without "+", which GitHub may rewrite
+          FILE="thorx9_${BASE}-build.${GITHUB_RUN_NUMBER}_all.deb"
+          mv "dist/thorx9_${VERSION}_all.deb" "dist/$FILE"
+          cp "dist/$FILE" dist/thorx9_latest_all.deb
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "file=$FILE" >> "$GITHUB_OUTPUT"
+          echo "tag=v${BASE}-build.${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+
+      - name: Check the package
+        run: |
+          DEB="dist/${{ steps.build.outputs.file }}"
+          dpkg-deb --info "$DEB"
+          mkdir -p /tmp/pkg && dpkg-deb -x "$DEB" /tmp/pkg
+          desktop-file-validate /tmp/pkg/usr/share/applications/thorx9.desktop
+          PYTHONPATH=/tmp/pkg/usr/lib/python3/dist-packages /usr/bin/python3 /tmp/pkg/usr/bin/thorx9 --version
+          sudo apt-get install -y "./$DEB"
+          thorx9 dump 1 | head -3
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: thorx9-${{ steps.build.outputs.version }}
+          path: dist/${{ steps.build.outputs.file }}
+
+      - name: Publish release
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ steps.build.outputs.tag }}"
+          cat > notes.md <<EOF
+          ## Install on Ubuntu / Debian
+
+          Download **${{ steps.build.outputs.file }}** below and double-click it, or run:
+
+              sudo apt install ./${{ steps.build.outputs.file }}
+
+          Then open **Thor X9 Control** from the app menu.
+          \`thorx9_latest_all.deb\` is the same file with a fixed name, for the always-latest link:
+          https://github.com/${{ github.repository }}/releases/latest/download/thorx9_latest_all.deb
+
+          Built from ${GITHUB_SHA::7}.
+          EOF
+          gh release create "$TAG" \
+            "dist/${{ steps.build.outputs.file }}" dist/thorx9_latest_all.deb \
+            --target "$GITHUB_SHA" \
+            --title "Thor X9 Control ${{ steps.build.outputs.version }}" \
+            --notes-file notes.md --generate-notes --latest

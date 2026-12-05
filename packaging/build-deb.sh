@@ -2,7 +2,7 @@
 # Build dist/thorx9_<version>_all.deb  (needs only dpkg-deb)
 set -eu
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-VERSION="$(sed -n 's/^__version__ = "\(.*\)"/\1/p' "$ROOT/thorx9/__init__.py")"
+VERSION="${THORX9_VERSION:-$(sed -n 's/^__version__ = "\(.*\)"/\1/p' "$ROOT/thorx9/__init__.py")}"
 PKG="$ROOT/build/deb/thorx9"
 OUT="$ROOT/dist/thorx9_${VERSION}_all.deb"
 
@@ -50,7 +50,7 @@ X-GNOME-Autostart-enabled=true
 EOF
 install -m 644 "$ROOT/README.md" "$PKG/usr/share/doc/thorx9/README.md"
 { echo "thorx9 - Linux configuration tool for the Fantech X9 Thor"; echo "Developer: Arun Shrestha";
-  echo "Website: https://www.sthaarun.com.np"; echo "GitHub: https://github.com/ArunShresthaa"; echo; cat "$ROOT/LICENSE"; } \
+  echo "Website: https://www.sthaarun.com.np"; echo "Source: https://github.com/ArunShresthaa/Thorx9-Ubuntu"; echo; cat "$ROOT/LICENSE"; } \
     > "$PKG/usr/share/doc/thorx9/copyright"
 
 # package metadata
@@ -61,8 +61,10 @@ Version: $VERSION
 Architecture: all
 Section: utils
 Priority: optional
-Maintainer: Arun Shrestha <ArunShresthaa@users.noreply.github.com>
+Maintainer: Arun Shrestha <arunstha547@gmail.com>
 Homepage: https://www.sthaarun.com.np
+Vcs-Browser: https://github.com/ArunShresthaa/Thorx9-Ubuntu
+Vcs-Git: https://github.com/ArunShresthaa/Thorx9-Ubuntu.git
 Installed-Size: $SIZE
 Depends: python3 (>= 3.8), python3-gi, python3-gi-cairo, gir1.2-gtk-3.0, udev
 Recommends: kmod
