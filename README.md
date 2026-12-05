@@ -28,8 +28,7 @@ sudo apt install ./thorx9_latest_all.deb
 
 Then open **Thor X9 Control** from the app menu. The package sets up everything: access to the mouse for the
 logged-in user (no groups needed), the virtual-wheel module, a menu entry, and a background service that starts at
-login so media keys, shortcuts and macros work with the window closed (log out and in once after installing, or just
-keep the window open). Remove it with `sudo apt remove thorx9`.
+login so media keys, shortcuts and macros work with the window closed (opening the window also starts it). Remove it with `sudo apt remove thorx9`.
 
 Every push to `main` is tested and built by GitHub Actions, which publishes the installer as a new release.
 To build the package yourself: `packaging/build-deb.sh` (writes `dist/thorx9_<version>_all.deb`; needs only `dpkg-deb`).
@@ -73,9 +72,10 @@ thorx9 import-skin DIR    use the official software's look (see below)
 ## Media keys, shortcuts and macros
 
 The mouse can only run the basic functions itself. For the others it reports the button press, and the computer
-answers by asking the mouse to send the key (that is also how the official software works). So these buttons work while
-the thorx9 window is open, or always if the service runs: `thorx9 install --service`
-(`systemctl --user status thorx9`). Only one thorx9 process serves the buttons at a time.
+answers by asking the mouse to send the key (that is also how the official software works). A small background
+service, `thorx9 daemon`, does this. It starts at login, and opening the window also starts it if it is not running,
+so these buttons keep working after you close the window. `thorx9 status` shows whether it runs; its log is
+`~/.config/thorx9/service.log`. Only one thorx9 process serves the buttons at a time.
 
 ## Look
 

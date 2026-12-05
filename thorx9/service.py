@@ -237,6 +237,31 @@ class ServiceLock:
         except OSError:
             self.owned = False
 
+    def release(self):
+        self.file.close()
+        self.owned = False
+
+
+def service_running():
+    """True if some thorx9 process (normally the background daemon) is serving the buttons."""
+    lock = ServiceLock()
+    if lock.owned:
+        lock.release()
+        return False
+    return True
+
+
+def start_daemon():
+    """Start `thorx9 daemon` in the background, detached from the calling process."""
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    env = dict(os.environ)
+    env["PYTHONPATH"] = root + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
+    os.makedirs(model.CONFIG_DIR, exist_ok=True)
+    with open(os.path.join(model.CONFIG_DIR, "service.log"), "w") as log:
+        return subprocess.Popen([sys.executable, "-m", "thorx9", "daemon"], env=env, cwd="/",
+                                stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
+                                start_new_session=True)
+
 
 class SettingsWatcher:
     """Reloads the config file when it changes (used by the daemon)."""
@@ -260,7 +285,7 @@ class SettingsWatcher:
 def run_daemon():
     lock = ServiceLock()
     while not lock.owned:
-        time.sleep(5)  # the window is serving; take over when it closes
+        time.sleep(2)  # another thorx9 process is serving; take over when it exits
         lock = ServiceLock()
     mouse = device.Mouse()
     settings = SettingsWatcher()

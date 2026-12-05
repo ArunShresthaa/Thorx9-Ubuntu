@@ -63,6 +63,7 @@ def cmd_status(args):
             print("  warning: no access to %s (run: thorx9 install-udev)" % path)
     s = model.load()
     print("config: %s" % model.CONFIG_FILE)
+    print("button service:", "running" if service.service_running() else "not running (start it with: thorx9 daemon)")
     print("profile %d (%s):" % (s.current + 1, model.PROFILE_NAMES[s.current][0]))
     print(describe(s.profile))
     print("macros: %s" % (", ".join(sorted(s.macros)) or "none"))

@@ -88,11 +88,10 @@ class App:
         self.page = self.pages["base"]
         self.common = self.build_common()
 
-        self.service = None
-        self.lock = service.ServiceLock() if run_service else None
-        if self.lock and self.lock.owned:
-            self.service = service.ButtonService(self.mouse, lambda: self.settings, log=lambda m: self.notify(m))
-            self.service.start()
+        # Media keys, shortcuts and macros are served by the background daemon, which keeps
+        # running after the window closes. Start it if it is not running yet.
+        if run_service and not service.service_running():
+            service.start_daemon()
         GLib.timeout_add(100, self.tick)
 
         if self.mouse.connected():
@@ -358,8 +357,6 @@ class App:
             cr.fill()
 
     def on_destroy(self, *_):
-        if self.service:
-            self.service.stop()
         Gtk.main_quit()
 
 

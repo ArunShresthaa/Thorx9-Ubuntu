@@ -7,7 +7,12 @@ import tempfile
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-os.environ["XDG_CONFIG_HOME"] = tempfile.mkdtemp(prefix="thorx9-test-")
+
+from thorx9 import model  # noqa: E402
+
+# never touch the real ~/.config/thorx9 (model may already be imported by another test module)
+model.CONFIG_DIR = tempfile.mkdtemp(prefix="thorx9-test-")
+model.CONFIG_FILE = os.path.join(model.CONFIG_DIR, "config.json")
 
 try:
     import cairo
@@ -78,6 +83,15 @@ class WindowSmoke(unittest.TestCase):
         app.show_page("base")
         self.assertTrue(app.layer_region().is_empty())
         app.window.destroy()
+
+    def test_service_running_detects_lock_holder(self):
+        from thorx9 import service
+        self.assertFalse(service.service_running())
+        holder = service.ServiceLock()
+        self.assertTrue(holder.owned)
+        self.assertTrue(service.service_running())
+        holder.release()
+        self.assertFalse(service.service_running())
 
     def test_apply_writes_full_profile(self):
         app = self.make_app()
